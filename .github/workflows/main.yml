@@ -2,9 +2,10 @@
 name: WormAI Studio APK Build
 
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
+  push:
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -24,29 +25,31 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-
       - name: Verify Android project
         run: |
           if [ ! -f settings.gradle.kts ]; then
-            echo "settings.gradle.kts missing"
-            exit 1
-          fi
-          if [ ! -f gradlew ] && [ ! -f gradle/wrapper/gradle-wrapper.properties ]; then
-            echo "Gradle Wrapper missing. Add gradlew and gradle/wrapper files."
+            echo "ERROR: settings.gradle.kts missing"
             exit 1
           fi
 
+          if [ ! -d app ]; then
+            echo "ERROR: app/ module missing"
+            exit 1
+          fi
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Build Debug APK
-        run: |
-          chmod +x ./gradlew
-          ./gradlew assembleDebug --stacktrace
+        run: gradle :app:assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: WormAI-Studio-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          name: WormAI-Studio-debug-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
+
