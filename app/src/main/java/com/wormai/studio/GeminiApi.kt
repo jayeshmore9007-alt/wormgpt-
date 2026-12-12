@@ -12,7 +12,7 @@ interface BackendService {
     @POST("api/chat")
     suspend fun chat(@Body request: PromptRequest): PromptResponse
 }
-object GeminiApi {Ab8RN6KBXHAKeFZRYUvA4tXG0O5pTKnAnjTLS5G3Rzq7PS5oTA}
+object GeminiApi {
     private val service: BackendService by lazy {
         Retrofit.Builder()
             .baseUrl(BuildConfig.BACKEND_URL)
